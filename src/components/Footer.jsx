@@ -1,21 +1,15 @@
 import { site } from '../data.js'
-
-const year = new Date().getFullYear()
+import { Arrow, Wordmark } from './Marks.jsx'
 
 export default function Footer() {
   return (
-    <footer className="footer">
-      <div className="wrap">
-        <p className="footer__mark" aria-hidden="true">DNU</p>
-        <div className="footer__row">
-          <span>© {year} {site.name}</span>
-          <a href={site.instagram} target="_blank" rel="noreferrer">
-            Instagram {site.instagramHandle}
-          </a>
-          <a href={`mailto:${site.email}`}>{site.email}</a>
-          <a href="#top">맨 위로</a>
-        </div>
-      </div>
+    <footer className="wrap footer">
+      <a className="brand" href="#top" aria-label="디앤유 홈"><Wordmark /></a>
+      <span>© {new Date().getFullYear()} {site.name}　·　{site.location}</span>
+      <a href={site.instagram} target="_blank" rel="noreferrer" aria-label={`Instagram ${site.instagramHandle} 새 창`}>
+        Instagram <Arrow />
+      </a>
+      <a href="#top">맨 위로 <Arrow direction="up" /></a>
     </footer>
   )
 }

@@ -1,93 +1,53 @@
 import { useState } from 'react'
-import { works, filters } from '../data.js'
+import { works } from '../data.js'
 import useReveal from '../useReveal.js'
+import Artwork from './Artwork.jsx'
+import Cursor from './Cursor.jsx'
+import { Arrow } from './Marks.jsx'
 
-function Thumb({ work }) {
-  const [failed, setFailed] = useState(!work.image)
+const filters = ['전체', ...new Set(works.map((work) => work.cat))]
 
-  // 이미지 파일이 없으면 프로젝트명으로 만든 임시 화면을 보여줍니다.
-  if (failed) {
-    return (
-      <div className={`thumb thumb--placeholder tone-${work.tone}`}>
-        <span className="thumb__type">{work.title}</span>
-        <span className="thumb__hint">
-          {work.cat} {work.year}
-        </span>
-      </div>
-    )
-  }
+// 첫 화면과 바로 이어지는 그리드에서 같은 이미지가 연달아 나오지 않도록 순서를 회전합니다.
+const gallery = [...works.slice(1), ...works.slice(0, 1)]
 
-  return (
-    <div className="thumb">
-      <img src={work.image} alt={`${work.title} 작업 이미지`} loading="lazy" onError={() => setFailed(true)} />
-    </div>
-  )
-}
-
-function WorkItem({ work, index }) {
+function Work({ work, onOpen }) {
   const [ref, shown] = useReveal()
   return (
-    <article
-      ref={ref}
-      className={`work${index % 2 ? ' work--flip' : ''}${shown ? ' is-shown' : ''}`}
-      data-cursor="자세히"
-    >
-      <div className="work__media">
-        <Thumb work={work} />
-      </div>
-      <div className="work__info">
-        <h3 className="work__title">{work.title}</h3>
-        <p className="work__summary">{work.summary}</p>
-        <dl className="work__meta">
-          <div>
-            <dt>분야</dt>
-            <dd>{work.cat}</dd>
-          </div>
-          <div>
-            <dt>클라이언트</dt>
-            <dd>{work.client}</dd>
-          </div>
-          <div>
-            <dt>연도</dt>
-            <dd>{work.year}</dd>
-          </div>
-        </dl>
-      </div>
+    <article ref={ref} className={`work${shown ? ' is-shown' : ''}`}>
+      <Cursor label={`${work.title} 상세 보기`} onClick={onOpen}>
+        <span className="work__art">
+          <Artwork work={work} sizes="(max-width: 760px) 95vw, 48vw" />
+        </span>
+        <span className="work__caption">
+          <strong>{work.title}</strong>
+          <Arrow />
+          <span>{work.cat}　/　{work.year}{work.concept && '　/　콘셉트'}</span>
+        </span>
+      </Cursor>
     </article>
   )
 }
 
-export default function Works() {
+export default function Works({ onSelect }) {
   const [active, setActive] = useState('전체')
-  const list = active === '전체' ? works : works.filter((w) => w.cat === active)
-
+  const list = active === '전체' ? gallery : gallery.filter((work) => work.cat === active)
   return (
-    <section className="section works-section" id="works" aria-labelledby="works-title">
-      <div className="wrap">
-        <div className="works-head">
-          <h2 className="h2" id="works-title">
-            작업
-            <sup>{list.length}</sup>
-          </h2>
-          <div className="filters" role="group" aria-label="분야별로 보기">
-            {filters.map((f) => (
-              <button
-                key={f}
-                aria-pressed={active === f}
-                className={`filter${active === f ? ' is-active' : ''}`}
-                onClick={() => setActive(f)}
-              >
-                {f}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="works-list" key={active}>
-          {list.map((w, i) => (
-            <WorkItem key={w.title} work={w} index={i} />
+    <section className="wrap section projects" id="works" aria-labelledby="works-title">
+      <div className="projects__head">
+        <h2 className="section-title" id="works-title">
+          Selected Works<sup aria-live="polite">({String(list.length).padStart(2, '0')})</sup>
+        </h2>
+        <div className="filters" role="group" aria-label="분야별 작업 보기">
+          {filters.map((filter) => (
+            <button type="button" key={filter} aria-pressed={active === filter}
+              onClick={() => setActive(filter)}>{filter}</button>
           ))}
         </div>
+      </div>
+      <div className="work-grid">
+        {list.map((work, index) => (
+          <Work key={work.title} work={work} onOpen={() => onSelect(list, index)} />
+        ))}
       </div>
     </section>
   )

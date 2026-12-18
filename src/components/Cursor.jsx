@@ -1,56 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
+import { Arrow } from './Marks.jsx'
 
-// 마우스가 있는 기기에서만 보이는 커서.
-// data-cursor 속성이 있는 요소 위에서는 원이 커지며 글자를 보여줍니다.
-export default function Cursor() {
-  const dot = useRef(null)
-  const [label, setLabel] = useState('')
-  const [enabled] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches,
-  )
+// 작품 위에서만 포인터를 따라다니며, 움직임이 없는 동안에는 별도 렌더링을 하지 않습니다.
+export default function Cursor({ children, onClick, label }) {
+  const cursor = useRef(null)
 
-  useEffect(() => {
-    if (!enabled) return
-    const el = dot.current
-    let x = 0
-    let y = 0
-    let cx = 0
-    let cy = 0
-    let raf = 0
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    const move = (e) => {
-      x = e.clientX
-      y = e.clientY
-      const target = e.target.closest?.('[data-cursor]')
-      setLabel(target ? target.dataset.cursor : '')
-      el.classList.add('is-visible')
-    }
-    const leave = () => el.classList.remove('is-visible')
-
-    const tick = () => {
-      const k = reduce ? 1 : 0.2
-      cx += (x - cx) * k
-      cy += (y - cy) * k
-      el.style.transform = `translate3d(${cx}px, ${cy}px, 0)`
-      raf = requestAnimationFrame(tick)
-    }
-
-    window.addEventListener('pointermove', move)
-    document.addEventListener('pointerleave', leave)
-    raf = requestAnimationFrame(tick)
-    return () => {
-      window.removeEventListener('pointermove', move)
-      document.removeEventListener('pointerleave', leave)
-      cancelAnimationFrame(raf)
-    }
-  }, [enabled])
-
-  if (!enabled) return null
+  function move(event) {
+    if (event.pointerType !== 'mouse') return
+    const rect = event.currentTarget.getBoundingClientRect()
+    cursor.current.style.transform = `translate3d(${event.clientX - rect.left}px, ${event.clientY - rect.top}px, 0)`
+  }
 
   return (
-    <div ref={dot} className={`cursor${label ? ' is-label' : ''}`} aria-hidden="true">
-      <span>{label}</span>
-    </div>
+    <button type="button" className="art-button" aria-label={label} aria-haspopup="dialog"
+      onClick={onClick} onPointerMove={move}>
+      {children}
+      <span className="cursor" ref={cursor} aria-hidden="true"><span>View <Arrow /></span></span>
+    </button>
   )
 }
