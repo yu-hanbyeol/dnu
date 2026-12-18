@@ -2,26 +2,25 @@ import { services } from '../data.js'
 
 export default function Services() {
   return (
-    <section className="section" id="services">
-      <div className="container">
-        <div className="section__head">
-          <p className="eyebrow">Services</p>
-          <h2 className="section__title">무엇을 만드나요</h2>
-        </div>
-
-        <ul className="services">
+    <section className="section" id="services" aria-labelledby="services-title">
+      <div className="wrap grid">
+        <h2 className="h2 col-head" id="services-title">서비스</h2>
+        <div className="col-body services">
           {services.map((s) => (
-            <li key={s.no} className="service">
-              <span className="service__no">{s.no}</span>
-              <div>
-                <h3 className="service__title">
-                  {s.title} <small>{s.en}</small>
-                </h3>
-                <p className="service__desc">{s.desc}</p>
-              </div>
-            </li>
+            <article key={s.en} className="service">
+              <h3 className="service__title">
+                {s.title}
+                <span lang="en">{s.en}</span>
+              </h3>
+              <p className="service__desc">{s.desc}</p>
+              <ul className="service__items">
+                {s.items.map((it) => (
+                  <li key={it}>{it}</li>
+                ))}
+              </ul>
+            </article>
           ))}
-        </ul>
+        </div>
       </div>
     </section>
   )
